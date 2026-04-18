@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<!-- saved from url=(0050)file:///Users/kishitakeyuki/Downloads/index_4.html -->
+<html lang="ja"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vault">
+<title>Vault — パスワードマネージャー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="./Vault — パスワードマネージャー_files/css2" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #080c14;
+    --surface: #131829;
+    --surface2: #1a1f35;
+    --border: #252a42;
+    --border-focus: #4f46e5;
+    --accent: #4f46e5;
+    --accent2: #6366f1;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #475569;
+    --green: #4ade80;
+    --red: #f87171;
+    --mono: 'DM Mono', monospace;
+    --serif: 'Playfair Display', serif;
+  }
+  html { height: 100%; }
+  body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    background-image: radial-gradient(ellipse at 20% 0%, #1a104080 0%, transparent 60%);
+  }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  input, button { font-family: var(--mono); }
+
+  .input {
+    width: 100%; background: #0b0f1a; border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 14px; color: var(--text);
+    font-size: 14px; outline: none; transition: border-color .2s;
+  }
+  .input:focus { border-color: var(--border-focus); }
+  .input::placeholder { color: var(--text-dim); }
+  .label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 10px; color: var(--accent2);
+    letter-spacing: .12em; text-transform: uppercase;
+    font-weight: 600; margin-bottom: 6px;
+  }
+  .field { display: flex; flex-direction: column; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 10px; color: #fff;
+    cursor: pointer; font-weight: 600; letter-spacing: .04em;
+    transition: opacity .2s, transform .15s; padding: 12px 20px; font-size: 14px;
+  }
+  .btn-primary:hover { opacity: .85; transform: scale(1.02); }
+  .btn-ghost {
+    background: none; border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text-muted); cursor: pointer; transition: border-color .2s; padding: 10px 16px; font-size: 13px;
+  }
+  .btn-ghost:hover { border-color: var(--text-dim); }
+  .btn-icon {
+    background: none; border: none; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; padding: 4px;
+    color: var(--text-dim); transition: color .2s; border-radius: 6px;
+  }
+  .btn-icon:hover { color: var(--accent2); }
+  .btn-icon.danger:hover { color: var(--red); }
+  .screen { display: none; }
+  .screen.active { display: flex; }
+
+  /* ── ログイン ── */
+  #login-screen { min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }
+  .login-box { width: 100%; max-width: 400px; }
+  .login-header { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+  .brand-title { font-family: var(--serif); font-size: 26px; font-weight: 900; line-height: 1; }
+  .brand-sub { font-size: 10px; color: var(--accent2); letter-spacing: .15em; text-transform: uppercase; margin-top: 3px; }
+  .login-card { background: linear-gradient(135deg, var(--surface), var(--surface2)); border: 1px solid var(--border); border-radius: 18px; padding: 32px; }
+  .login-card h2 { font-family: var(--serif); font-size: 20px; margin-bottom: 8px; }
+  .login-card > p { color: var(--text-muted); font-size: 12px; line-height: 1.7; margin-bottom: 26px; }
+  .login-fields { display: flex; flex-direction: column; gap: 16px; margin-bottom: 22px; }
+  .pass-wrap { position: relative; }
+  .pass-wrap .input { padding-right: 44px; }
+  .pass-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-dim); display: flex; transition: color .2s; }
+  .pass-toggle.active { color: var(--accent2); }
+  .security-note { margin-top: 18px; padding: 14px; background: #0b0f1a; border-radius: 10px; border: 1px solid #1e2240; }
+  .security-note .note-title { font-size: 11px; color: var(--green); font-weight: 600; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+  .security-note p { font-size: 11px; color: var(--text-dim); line-height: 1.7; margin: 0; }
+  .error-msg { color: var(--red); font-size: 12px; margin-top: 12px; display: none; }
+
+  /* ── メイン ── */
+  #app-screen { flex-direction: column; min-height: 100vh; }
+  .app-inner { max-width: 680px; margin: 0 auto; padding: 40px 20px 80px; width: 100%; }
+  .app-header { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+  .app-header-left { display: flex; align-items: center; gap: 12px; }
+  .app-header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .sync-msg { font-size: 11px; display: flex; align-items: center; gap: 5px; }
+  .sync-msg.ok { color: var(--green); }
+  .sync-msg.err { color: var(--red); }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .toolbar .btn-ghost { font-size: 12px; padding: 8px 14px; display: flex; align-items: center; gap: 6px; }
+  .search-wrap { position: relative; margin-bottom: 18px; }
+  .search-wrap .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-dim); pointer-events: none; display: flex; }
+  .search-wrap .input { padding-left: 38px; border-radius: 12px; }
+  .count { font-size: 11px; color: var(--text-dim); margin-bottom: 14px; letter-spacing: .08em; }
+  .empty { text-align: center; padding-top: 80px; }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: .2; }
+  .empty p { color: var(--text-dim); font-size: 13px; line-height: 2; }
+
+  /* ── カード ── */
+  .entry-card {
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+    border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px;
+    display: flex; flex-direction: column; gap: 0;
+    transition: border-color .2s, transform .2s, box-shadow .2s;
+    margin-bottom: 14px;
+  }
+  .entry-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 32px #00000060; }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+  .card-header-left { display: flex; align-items: center; gap: 12px; }
+  .card-favicon {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: linear-gradient(135deg, #1e2240, #252a50);
+    border: 1px solid var(--border); display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0; overflow: hidden;
+  }
+  .card-favicon img { width: 24px; height: 24px; object-fit: contain; }
+  .card-site { font-family: var(--serif); font-size: 17px; font-weight: 700; }
+  .card-url { color: var(--accent2); font-size: 11px; text-decoration: none; opacity: .8; transition: opacity .2s; display: block; margin-top: 2px; }
+  .card-url:hover { opacity: 1; }
+  .card-divider { height: 1px; background: var(--border); margin: 0 0 14px; opacity: .4; }
+  .card-fields { display: flex; flex-direction: column; gap: 8px; }
+  .field-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: #0b0f1a; border-radius: 9px; }
+  .field-icon { color: var(--accent2); display: flex; align-items: center; flex-shrink: 0; }
+  .field-label-inline { font-size: 9px; color: var(--text-dim); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; flex-shrink: 0; width: 52px; }
+  .field-val { flex: 1; font-size: 13px; color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .field-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+  .copy-wrap { position: relative; }
+  .copied-badge {
+    position: absolute; top: -28px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: #0a0a0a; font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 4px; white-space: nowrap;
+    opacity: 0; transition: opacity .2s; pointer-events: none;
+  }
+  .copied-badge.show { opacity: 1; }
+
+  /* ── モーダル ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: #00000090; backdrop-filter: blur(6px); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: linear-gradient(135deg, var(--surface), var(--surface2)); border: 1px solid var(--accent); border-radius: 20px; padding: 32px; width: 100%; max-width: 420px; box-shadow: 0 0 60px #4f46e540; max-height: 90vh; overflow-y: auto; }
+  .modal h2 { font-family: var(--serif); font-size: 22px; margin-bottom: 22px; }
+  .modal-fields { display: flex; flex-direction: column; gap: 14px; }
+  .modal-btns { display: flex; gap: 12px; margin-top: 22px; }
+  .modal-btns .btn-ghost { flex: 1; }
+  .modal-btns .btn-primary { flex: 2; }
+
+  @media (max-width: 480px) {
+    .app-inner { padding: 24px 16px 60px; }
+    .app-header-right { gap: 6px; }
+    .btn-primary { padding: 9px 14px; font-size: 13px; }
+    .field-label-inline { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     ログイン画面
+══════════════════════════════════════════════ -->
+<div id="login-screen" class="screen active">
+  <div class="login-box">
+
+    <div class="login-header">
+      <!-- 🔒 鍵アイコン -->
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.8">
+        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <div>
+        <div class="brand-title">Vault</div>
+        <div class="brand-sub">パスワードマネージャー</div>
+      </div>
+    </div>
+
+    <div class="login-card">
+      <h2>🔓 ボルトを開く</h2>
+      <p>マスターパスワードでデータを暗号化します。<br>このパスワードを忘れると復元できません。</p>
+
+      <div class="login-fields">
+        <div class="field">
+          <label class="label" for="login-pass">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            マスターパスワード
+          </label>
+          <div class="pass-wrap">
+            <input id="login-pass" class="input" type="password" placeholder="4文字以上" autocomplete="current-password">
+            <button class="pass-toggle" onclick="togglePass(&#39;login-pass&#39;,this)" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p id="login-error" class="error-msg"></p>
+
+      <button class="btn-primary" style="width:100%;margin-top:4px" onclick="doLogin()">
+        🔓 開く
+      </button>
+
+      <div class="security-note">
+        <div class="note-title">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          セキュリティについて
+        </div>
+        <p>AES-256-GCM方式で暗号化。パスワードはこのデバイスの外に出ません。エクスポート機能で他デバイスへ転送できます。</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     メイン画面
+══════════════════════════════════════════════ -->
+<div id="app-screen" class="screen">
+  <div class="app-inner">
+
+    <!-- ヘッダー -->
+    <div class="app-header">
+      <div class="app-header-left">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <div>
+          <div class="brand-title" style="font-size:24px">Vault</div>
+        </div>
+      </div>
+      <div class="app-header-right">
+        <span id="sync-msg" class="sync-msg" style="display:none"></span>
+        <!-- 🔒 ロックボタン -->
+        <button class="btn-ghost" onclick="doLogout()" style="font-size:12px;padding:8px 14px;display:flex;align-items:center;gap:6px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          🔒 ロック
+        </button>
+        <!-- ➕ 追加ボタン -->
+        <button class="btn-primary" onclick="openAddModal()" style="display:flex;align-items:center;gap:7px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          ➕ 追加
+        </button>
+      </div>
+    </div>
+
+    <!-- 📤📥 エクスポート・インポート -->
+    <div class="toolbar">
+      <button class="btn-ghost" onclick="exportData()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        📤 エクスポート（他のデバイスへ送る）
+      </button>
+      <button class="btn-ghost" onclick="importClick()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        📥 インポート（他のデバイスから受け取る）
+      </button>
+      <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+
+    <!-- 🔍 検索バー -->
+    <div class="search-wrap" id="search-wrap" style="display:none">
+      <span class="search-icon">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      </span>
+      <input class="input" id="search-input" type="search" placeholder="🔍 サイト名・ID・電話番号で検索..." oninput="renderEntries()">
+    </div>
+    <div id="count" class="count" style="display:none"></div>
+
+    <!-- アカウント一覧 -->
+    <div id="entries-container"></div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     追加モーダル
+══════════════════════════════════════════════ -->
+<div id="add-modal" class="modal-overlay">
+  <div class="modal">
+    <h2>➕ 新しいアカウント</h2>
+    <div class="modal-fields">
+
+      <!-- 🌐 サイト名 -->
+      <div class="field">
+        <label class="label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+          🌐 サイト名
+        </label>
+        <input id="f-site" class="input" type="text" placeholder="例: Google、Amazon、楽天" autocomplete="off">
+      </div>
+
+      <!-- 🔗 URL -->
+      <div class="field">
+        <label class="label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+          🔗 URL（任意）
+        </label>
+        <input id="f-url" class="input" type="url" placeholder="例: https://google.com" autocomplete="off">
+      </div>
+
+      <!-- 👤 ID -->
+      <div class="field">
+        <label class="label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          👤 ID・メールアドレス
+        </label>
+        <input id="f-id" class="input" type="text" placeholder="例: user@example.com" autocomplete="off">
+      </div>
+
+      <!-- 📞 電話番号 -->
+      <div class="field">
+        <label class="label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          📞 電話番号（任意）
+        </label>
+        <input id="f-tel" class="input" type="tel" placeholder="例: 090-1234-5678" autocomplete="off">
+      </div>
+
+      <!-- 🔑 パスワード -->
+      <div class="field">
+        <label class="label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          🔑 パスワード
+        </label>
+        <div class="pass-wrap">
+          <input id="f-pass" class="input" type="password" placeholder="パスワードを入力" autocomplete="new-password">
+          <button class="pass-toggle" onclick="togglePass(&#39;f-pass&#39;,this)" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+    <p id="modal-error" class="error-msg"></p>
+    <div class="modal-btns">
+      <button class="btn-ghost" onclick="closeAddModal()">キャンセル</button>
+      <button class="btn-primary" onclick="addEntry()">💾 保存する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// 暗号化の処理（さわらなくてOK）
+// ═══════════════════════════════════════════
+const ENC = new TextEncoder(), DEC = new TextDecoder();
+const SALT = 'vault-app-salt-v1';
+const STORAGE_KEY = 'vault_encrypted_v1';
+
+async function deriveKey(password) {
+  const km = await crypto.subtle.importKey('raw', ENC.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: ENC.encode(SALT), iterations: 120000, hash: 'SHA-256' },
+    km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+  );
+}
+async function encryptEntries(entries, key) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, ENC.encode(JSON.stringify(entries)));
+  const buf = new Uint8Array(iv.byteLength + cipher.byteLength);
+  buf.set(iv, 0); buf.set(new Uint8Array(cipher), iv.byteLength);
+  return btoa(String.fromCharCode(...buf));
+}
+async function decryptEntries(b64, key) {
+  const buf = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+  return JSON.parse(DEC.decode(plain));
+}
+
+// ═══════════════════════════════════════════
+// アプリの状態
+// ═══════════════════════════════════════════
+let masterKey = null;
+let entries = [];
+
+// ═══════════════════════════════════════════
+// ログイン・ロック
+// ═══════════════════════════════════════════
+async function doLogin() {
+  const pw = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-error');
+  err.style.display = 'none';
+  if (pw.length < 4) { showErr(err, '⚠️ パスワードは4文字以上にしてください'); return; }
+  try {
+    masterKey = await deriveKey(pw);
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      try { entries = await decryptEntries(stored, masterKey); }
+      catch { masterKey = null; showErr(err, '❌ パスワードが違います'); return; }
+    } else {
+      entries = [];
+    }
+    showScreen('app-screen');
+    renderEntries();
+  } catch { showErr(err, 'エラーが発生しました'); }
+}
+document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function doLogout() {
+  masterKey = null; entries = [];
+  document.getElementById('login-pass').value = '';
+  showScreen('login-screen');
+}
+
+// ═══════════════════════════════════════════
+// データ保存
+// ═══════════════════════════════════════════
+async function persist() {
+  if (!masterKey) return;
+  localStorage.setItem(STORAGE_KEY, await encryptEntries(entries, masterKey));
+}
+
+// ═══════════════════════════════════════════
+// 画面の描画
+// ═══════════════════════════════════════════
+function renderEntries() {
+  const q = (document.getElementById('search-input').value || '').toLowerCase();
+  const filtered = entries.filter(e =>
+    e.site.toLowerCase().includes(q) ||
+    e.id_value.toLowerCase().includes(q) ||
+    (e.url || '').toLowerCase().includes(q) ||
+    (e.phone || '').includes(q)
+  );
+  document.getElementById('search-wrap').style.display = entries.length ? 'block' : 'none';
+  const cnt = document.getElementById('count');
+  cnt.style.display = entries.length ? 'block' : 'none';
+  cnt.textContent = `${filtered.length} / ${entries.length} 件`;
+  const container = document.getElementById('entries-container');
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">🔐</div><p>${entries.length === 0 ? 'まだアカウントが登録されていません<br>上の「➕ 追加」ボタンで登録してください' : '該当するアカウントが見つかりません'}</p></div>`;
+    return;
+  }
+  container.innerHTML = filtered.map(cardHTML).join('');
+}
+
+// ─── カード1枚分のHTML ─────────────────────────
+function cardHTML(e) {
+  const domain = e.url ? (() => { try { return new URL(e.url.startsWith('http') ? e.url : 'https://' + e.url).hostname; } catch { return null; } })() : null;
+  const initial = e.site.charAt(0).toUpperCase();
+  const faviconHtml = domain
+    ? `<img src="https://www.google.com/s2/favicons?domain=${domain}&sz=32" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;color:var(--accent2);font-size:18px">${esc(initial)}</span>`
+    : `<span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;color:var(--accent2);font-size:18px">${esc(initial)}</span>`;
+
+  // 表示するフィールド一覧
+  const fields = [
+    { icon:'👤', svgIcon:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`, label:'ID', value: e.id_value, field:'id', isPass: false },
+    e.phone ? { icon:'📞', svgIcon:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`, label:'電話', value: e.phone, field:'phone', isPass: false } : null,
+    { icon:'🔑', svgIcon:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`, label:'パスワード', value: e.password, field:'pass', isPass: true },
+  ].filter(Boolean);
+
+  const rowsHtml = fields.map(f => `
+    <div class="field-row">
+      <span class="field-icon">${f.svgIcon}</span>
+      <span class="field-label-inline">${f.icon} ${esc(f.label)}</span>
+      <span class="field-val"
+        ${f.isPass ? `id="pw-val-${e.id}" style="letter-spacing:.12em" data-hidden="1" data-pw="${encodeURIComponent(f.value)}"` : ''}>
+        ${f.isPass ? '•'.repeat(Math.min(f.value.length, 16)) : esc(f.value)}
+      </span>
+      <div class="field-actions">
+        ${f.isPass ? `<button class="btn-icon" id="eye-btn-${e.id}" onclick="togglePwView('${e.id}')" title="👁 表示／非表示">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        </button>` : ''}
+        <div class="copy-wrap">
+          <span class="copied-badge" id="badge-${f.field}-${e.id}">✓ コピー</span>
+          <button class="btn-icon" onclick="copyField('${e.id}','${f.field}','${encodeURIComponent(f.value)}')" title="📋 コピー">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  return `
+  <div class="entry-card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-favicon">${faviconHtml}</div>
+        <div>
+          <div class="card-site">${esc(e.site)}</div>
+          ${domain ? `<a class="card-url" href="${esc(e.url.startsWith('http') ? e.url : 'https://' + e.url)}" target="_blank" rel="noopener">🔗 ${esc(domain)}</a>` : ''}
+        </div>
+      </div>
+      <button class="btn-icon danger" onclick="deleteEntry('${e.id}')" title="🗑 削除">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>
+      </button>
+    </div>
+    <div class="card-divider"></div>
+    <div class="card-fields">${rowsHtml}</div>
+  </div>`;
+}
+
+// ─── パスワード表示切替 ───────────────────────
+function togglePwView(id) {
+  const el = document.getElementById(`pw-val-${id}`);
+  const btn = document.getElementById(`eye-btn-${id}`);
+  const hidden = el.dataset.hidden === '1';
+  const pw = decodeURIComponent(el.dataset.pw);
+  if (hidden) {
+    el.textContent = pw; el.style.letterSpacing = '.04em'; el.dataset.hidden = '0';
+    btn.style.color = 'var(--accent2)';
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  } else {
+    el.textContent = '•'.repeat(Math.min(pw.length, 16)); el.style.letterSpacing = '.12em'; el.dataset.hidden = '1';
+    btn.style.color = '';
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+  }
+}
+
+// ─── コピー ──────────────────────────────────
+function copyField(id, field, encoded) {
+  navigator.clipboard.writeText(decodeURIComponent(encoded)).then(() => {
+    const badge = document.getElementById(`badge-${field}-${id}`);
+    badge.classList.add('show');
+    setTimeout(() => badge.classList.remove('show'), 1500);
+  });
+}
+
+// ═══════════════════════════════════════════
+// 追加・削除
+// ═══════════════════════════════════════════
+async function addEntry() {
+  const site = document.getElementById('f-site').value.trim();
+  const url  = document.getElementById('f-url').value.trim();
+  const id_v = document.getElementById('f-id').value.trim();
+  const tel  = document.getElementById('f-tel').value.trim();
+  const pw   = document.getElementById('f-pass').value;
+  const err  = document.getElementById('modal-error');
+  err.style.display = 'none';
+  if (!site) { showErr(err, '⚠️ サイト名を入力してください'); return; }
+  if (!id_v) { showErr(err, '⚠️ IDを入力してください'); return; }
+  if (!pw)   { showErr(err, '⚠️ パスワードを入力してください'); return; }
+  entries.unshift({ id: randId(), site, url, id_value: id_v, phone: tel, password: pw, created: Date.now() });
+  await persist();
+  closeAddModal();
+  renderEntries();
+  showSyncMsg('✅ 保存しました', true);
+}
+
+async function deleteEntry(id) {
+  if (!confirm('このアカウントを削除しますか？\n（この操作は取り消せません）')) return;
+  entries = entries.filter(e => e.id !== id);
+  await persist();
+  renderEntries();
+  showSyncMsg('🗑 削除しました', true);
+}
+
+// ═══════════════════════════════════════════
+// エクスポート・インポート（デバイス間転送）
+// ═══════════════════════════════════════════
+async function exportData() {
+  if (!entries.length) { alert('エクスポートするデータがありません'); return; }
+  const b64 = await encryptEntries(entries, masterKey);
+  const blob = new Blob([JSON.stringify({ vault: b64 })], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `vault-backup-${dateStr()}.json`;
+  a.click();
+  showSyncMsg('📤 エクスポート完了', true);
+}
+function importClick() { document.getElementById('import-input').click(); }
+async function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  e.target.value = '';
+  try {
+    const json = JSON.parse(await file.text());
+    if (!json.vault) throw new Error();
+    const imported = await decryptEntries(json.vault, masterKey);
+    const existIds = new Set(entries.map(e => e.id));
+    const newOnes = imported.filter(e => !existIds.has(e.id));
+    if (!newOnes.length) { alert('新しいデータはありませんでした\n（すでに同じデータが存在します）'); return; }
+    entries = [...newOnes, ...entries];
+    await persist();
+    renderEntries();
+    showSyncMsg(`📥 ${newOnes.length}件 インポート完了`, true);
+  } catch {
+    alert('インポート失敗\n同じマスターパスワードで作ったファイルを選んでください');
+  }
+}
+
+// ═══════════════════════════════════════════
+// モーダル操作
+// ═══════════════════════════════════════════
+function openAddModal() {
+  ['f-site','f-url','f-id','f-tel','f-pass'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('modal-error').style.display = 'none';
+  document.getElementById('add-modal').classList.add('open');
+  setTimeout(() => document.getElementById('f-site').focus(), 50);
+}
+function closeAddModal() { document.getElementById('add-modal').classList.remove('open'); }
+document.getElementById('add-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAddModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAddModal(); });
+document.getElementById('f-pass').addEventListener('keydown', e => { if (e.key === 'Enter') addEntry(); });
+
+// ═══════════════════════════════════════════
+// その他の補助関数
+// ═══════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function togglePass(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  const isPass = inp.type === 'password';
+  inp.type = isPass ? 'text' : 'password';
+  btn.classList.toggle('active', isPass);
+  btn.innerHTML = isPass
+    ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+    : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+}
+function showErr(el, msg) { el.textContent = msg; el.style.display = 'block'; }
+function showSyncMsg(text, ok) {
+  const el = document.getElementById('sync-msg');
+  el.textContent = text; el.className = `sync-msg ${ok ? 'ok' : 'err'}`;
+  el.style.display = 'flex';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function randId() { return Math.random().toString(36).substr(2, 9); }
+function dateStr() { return new Date().toISOString().slice(0, 10); }
+</script>
+
+
+</body></html>
